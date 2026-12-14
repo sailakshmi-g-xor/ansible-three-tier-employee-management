@@ -1,0 +1,7 @@
+---
+- name: Deploy Employee Management Application
+  hosts: appservers
+  become: true
+
+  roles:
+    - appserver

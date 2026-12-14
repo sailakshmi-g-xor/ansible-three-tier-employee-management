@@ -1,0 +1,11 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for roles/webserver
+
+nginx_package: nginx
+
+nginx_service: nginx
+
+nginx_site_name: employee-management
+
+web_port: 80

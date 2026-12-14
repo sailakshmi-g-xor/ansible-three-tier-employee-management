@@ -1,0 +1,5 @@
+---
+server_hostname: app01
+server_description: Flask Application Server
+server_tier: application
+

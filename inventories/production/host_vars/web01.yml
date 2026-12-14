@@ -1,0 +1,4 @@
+---
+server_hostname: web01
+server_description: Nginx Web Server
+server_tier: presentation

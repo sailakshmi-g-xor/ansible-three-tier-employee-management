@@ -1,0 +1,128 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/appserver
+
+- name: Install Python packages
+  ansible.builtin.apt:
+    name: "{{ app_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  environment: "{{ proxy_env | default({}) }}"
+
+- name: Create application group
+  ansible.builtin.group:
+    name: "{{ app_group }}"
+    system: true
+    state: present
+
+- name: Create application user
+  ansible.builtin.user:
+    name: "{{ app_user }}"
+    group: "{{ app_group }}"
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+    state: present
+
+- name: Create application directory
+  ansible.builtin.file:
+    path: "{{ app_directory }}"
+    state: directory
+    owner: root
+    group: "{{ app_group }}"
+    mode: '0750'
+
+- name: Deploy Flask application
+  ansible.builtin.copy:
+    src: app.py
+    dest: "{{ app_directory }}/app.py"
+    owner: root
+    group: "{{ app_group }}"
+    mode: '0640'
+  notify: Restart application
+
+- name: Deploy requirements file
+  ansible.builtin.copy:
+    src: requirements.txt
+    dest: "{{ app_directory }}/requirements.txt"
+    owner: root
+    group: "{{ app_group }}"
+    mode: '0640'
+
+- name: Deploy HTML templates
+  ansible.builtin.copy:
+    src: templates/
+    dest: "{{ app_directory }}/templates/"
+    owner: root
+    group: "{{ app_group }}"
+    mode: '0640'
+    directory_mode: '0750'
+  notify: Restart application
+
+- name: Deploy static files
+  ansible.builtin.copy:
+    src: static/
+    dest: "{{ app_directory }}/static/"
+    owner: root
+    group: "{{ app_group }}"
+    mode: '0640'
+    directory_mode: '0750'
+  notify: Restart application
+
+- name: Install Python dependencies in virtual environment
+  ansible.builtin.pip:
+    requirements: "{{ app_directory }}/requirements.txt"
+    virtualenv: "{{ app_venv }}"
+    virtualenv_command: python3 -m venv
+  environment: "{{ proxy_env | default({}) }}"
+  notify: Restart application
+
+- name: Deploy application environment variables
+  ansible.builtin.template:
+    src: app.env.j2
+    dest: "{{ app_directory }}/.env"
+    owner: root
+    group: "{{ app_group }}"
+    mode: '0640'
+  no_log: true
+  diff: false
+  notify: Restart application
+
+- name: Deploy Gunicorn systemd service
+  ansible.builtin.template:
+    src: flask.service.j2
+    dest: "/etc/systemd/system/{{ app_service }}.service"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart application
+
+- name: Start and enable application service
+  ansible.builtin.systemd:
+    name: "{{ app_service }}"
+    daemon_reload: true
+    state: started
+    enabled: true
+
+- name: Apply pending application changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for application port
+  ansible.builtin.wait_for:
+    host: "{{ ansible_host }}"
+    port: "{{ app_port }}"
+    timeout: 60
+
+- name: Validate application health
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host }}:{{ app_port }}/health"
+    method: GET
+    status_code: 200
+    use_proxy: false
+  register: app_health
+  retries: 10
+  delay: 3
+  until: app_health.status | default(0) == 200
+
+

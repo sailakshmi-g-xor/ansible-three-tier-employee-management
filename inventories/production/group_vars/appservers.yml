@@ -1,0 +1,13 @@
+---
+app_directory: /opt/employee-management
+
+app_user: employeeapp
+add_group: employeeapp
+
+app_service: employee-management
+
+app_venv: "{{ app_directory }}/venv"
+
+gunicorn_workers: 2
+gunicorn_timeout: 60
+

@@ -1,0 +1,57 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/webserver
+
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: "{{ nginx_package }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Deploy Nginx reverse proxy configuration
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: "/etc/nginx/sites-available/{{ nginx_site_name }}"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Reload Nginx
+
+- name: Remove default Nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload Nginx
+
+- name: Enable Employee Management site
+  ansible.builtin.file:
+    src: "/etc/nginx/sites-available/{{ nginx_site_name }}"
+    dest: "/etc/nginx/sites-enabled/{{ nginx_site_name }}"
+    state: link
+  notify: Reload Nginx
+
+- name: Validate Nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Start and enable Nginx
+  ansible.builtin.systemd:
+    name: "{{ nginx_service }}"
+    state: started
+    enabled: true
+
+- name: Apply Nginx configuration changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Validate application through Nginx
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ web_port }}/health"
+    method: GET
+    status_code: 200
+    use_proxy: false
+  register: web_health
+  retries: 5
+  delay: 3
+  until: web_health.status | default(0) == 200
+

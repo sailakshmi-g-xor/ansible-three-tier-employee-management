@@ -1,0 +1,16 @@
+---
+project_name: employee-management
+
+web_port: 80
+app_port: 5000
+mongodb_port: 27017
+
+mongodb_database: employeedb
+mongodb_collection: employees
+
+mongodb_app_user: employeeapp
+
+app_server_ip: "{{ hostvars[groups['appservers'][0]].ansible_host}}"
+db_server_ip: "{{ hostvars[groups['databases'][0]].ansible_host}}"
+
+control_node_ip: "10.0.1.20"

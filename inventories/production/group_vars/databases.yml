@@ -1,0 +1,14 @@
+---
+mongodb_versions: "8.0"
+
+mongodb_service: mongod
+
+mongodb_data_path: /var/lib/mongodb
+
+mongodb_log_path: /var/log/mongodb/mongod.log
+
+mongodb_admin_user: employeeadmin
+
+
+
+

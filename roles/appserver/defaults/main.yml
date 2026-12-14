@@ -1,0 +1,19 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for roles/appserver
+app_packages:
+  - python3
+  - python3-pip
+  - python3-venv
+
+app_directory: /opt/employee-management
+
+app_user: employeeapp
+app_group: employeeapp
+
+app_service: employee-management
+
+app_venv: "{{ app_directory }}/venv"
+
+gunicorn_workers: 2
+gunicorn_timeout: 60

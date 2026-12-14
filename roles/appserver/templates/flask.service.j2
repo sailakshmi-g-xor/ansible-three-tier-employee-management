@@ -1,0 +1,36 @@
+[Unit]
+Description=Employee Management Flask Application
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+User={{ app_user }}
+Group={{ app_group }}
+
+WorkingDirectory={{ app_directory }}
+
+EnvironmentFile={{ app_directory }}/.env
+
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+
+ExecStart={{ app_venv }}/bin/gunicorn \
+    --workers {{ gunicorn_workers }} \
+    --bind {{ ansible_host }}:{{ app_port }} \
+    --timeout {{ gunicorn_timeout }} \
+    --access-logfile - \
+    --error-logfile - \
+    app:app
+
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

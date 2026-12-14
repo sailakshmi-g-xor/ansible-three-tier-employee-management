@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Employee Management System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h2>Employee Management System</h2>
+    <span id="health">Checking system...</span>
+</header>
+
+<main class="container">
+
+    <h1>Employee Overview</h1>
+
+    <p class="subtitle">
+        Manage and monitor your workforce
+    </p>
+
+    <section class="stats">
+
+        <div class="card">
+            <p>Total Employees</p>
+            <h2 id="totalEmployees">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Active Employees</p>
+            <h2 id="activeEmployees">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Departments</p>
+            <h2 id="totalDepartments">0</h2>
+        </div>
+
+        <div class="card">
+            <p>On Leave</p>
+            <h2 id="onLeave">0</h2>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <h2>Employee Directory</h2>
+
+            <button id="addButton">
+                + Add Employee
+            </button>
+
+        </div>
+
+        <div class="filters">
+
+            <input type="search"
+                   id="search"
+                   placeholder="Search name or employee ID">
+
+            <select id="departmentFilter">
+                <option value="">All Departments</option>
+            </select>
+
+            <select id="statusFilter">
+                <option value="">All Statuses</option>
+                <option>Active</option>
+                <option>Inactive</option>
+                <option>On Leave</option>
+            </select>
+
+        </div>
+
+        <p id="message" role="status"></p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Salary</th>
+                        <th>Joining Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="employeeTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<dialog id="employeeModal">
+
+    <form id="employeeForm">
+
+        <div class="panel-header">
+            <h2 id="formTitle">Add Employee</h2>
+            <button type="button"
+                    id="closeButton"
+                    class="secondary">
+                Close
+            </button>
+        </div>
+
+        <label for="employee_id">Employee ID</label>
+        <input id="employee_id" required>
+
+        <label for="name">Full Name</label>
+        <input id="name" required>
+
+        <label for="email">Email</label>
+        <input id="email" type="email" required>
+
+        <label for="department">Department</label>
+        <input id="department" required>
+
+        <label for="designation">Designation</label>
+        <input id="designation" required>
+
+        <label for="salary">Monthly Salary (INR)</label>
+        <input id="salary"
+               type="number"
+               min="0.01"
+               step="0.01"
+               required>
+
+        <label for="joining_date">Joining Date</label>
+        <input id="joining_date"
+               type="date"
+               required>
+
+        <label for="status">Status</label>
+
+        <select id="status" required>
+            <option>Active</option>
+            <option>Inactive</option>
+            <option>On Leave</option>
+        </select>
+
+        <p id="formError" role="alert"></p>
+
+        <button type="submit">
+            Save Employee
+        </button>
+
+    </form>
+
+</dialog>
+
+<footer>
+    AWS | Ansible | Nginx | Flask | MongoDB
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}">
+</script>
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+# SSH private keys
+*.pem
+*.key
+id_rsa
+id_ed25519
+ 
+# Secrets
+.env
+.env.*
+.vault_pass
+.vault_password
+vault_password.txt
+
+inventories/production/group_vars/all/vault.yml
+ 
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+ 
+# Ansible
+*.retry
+*.log
+ 
+# Editor files
+.vscode/
+.idea/
+*.swp
+ 
+# Operating system files
+.DS_Store
+ 

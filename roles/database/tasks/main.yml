@@ -1,0 +1,132 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/database
+
+- name: Download MongoDB repository signing key
+  ansible.builtin.get_url:
+    url: "{{ mongodb_key_url }}"
+    dest: "{{ mongodb_keyring_path }}"
+    owner: root
+    group: root
+    mode: '0644'
+  environment: "{{ proxy_env | default({}) }}"
+
+- name: Configure MongoDB APT repository
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [arch=amd64 signed-by={{ mongodb_keyring_path }}]
+      {{ mongodb_repository_url }}
+      noble/mongodb-org/{{ mongodb_version }} multiverse
+    filename: mongodb-org
+    state: present
+    update_cache: true
+  environment: "{{ proxy_env | default({}) }}"
+
+- name: Install MongoDB packages
+  ansible.builtin.apt:
+    name: "{{ mongodb_packages }}"
+    state: present
+  environment: "{{ proxy_env | default({}) }}"
+
+- name: Deploy MongoDB configuration
+  ansible.builtin.template:
+    src: mongod.conf.j2
+    dest: /etc/mongod.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart MongoDB
+
+- name: Start and enable MongoDB
+  ansible.builtin.systemd:
+    name: "{{ mongodb_service }}"
+    state: started
+    enabled: true
+
+- name: Apply MongoDB configuration changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for MongoDB to become available
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ mongodb_port }}"
+    timeout: 60
+
+- name: Check MongoDB administrator authentication
+  ansible.builtin.command:
+    argv:
+      - mongosh
+      - --quiet
+      - --host
+      - "127.0.0.1"
+      - --port
+      - "{{ mongodb_port | string }}"
+      - --eval
+      - |
+        const adminDB = db.getSiblingDB("admin");
+        if (!adminDB.auth(
+          process.env.MONGO_ADMIN_USER,
+          process.env.MONGO_ADMIN_PASSWORD
+        )) {
+          quit(1);
+        }
+        adminDB.runCommand({usersInfo: 1});
+  environment:
+    MONGO_ADMIN_USER: "{{ mongodb_admin_user }}"
+    MONGO_ADMIN_PASSWORD: "{{ vault_mongodb_admin_password }}"
+  register: mongodb_admin_check
+  changed_when: false
+  failed_when: false
+  no_log: true
+
+- name: Create initial MongoDB administrator
+  ansible.builtin.command:
+    argv:
+      - mongosh
+      - --quiet
+      - --host
+      - "127.0.0.1"
+      - --port
+      - "{{ mongodb_port | string }}"
+      - --eval
+      - |
+        db.getSiblingDB("admin").createUser({
+          user: process.env.MONGO_ADMIN_USER,
+          pwd: process.env.MONGO_ADMIN_PASSWORD,
+          roles: [
+            {role: "root", db: "admin"}
+          ]
+        });
+  environment:
+    MONGO_ADMIN_USER: "{{ mongodb_admin_user }}"
+    MONGO_ADMIN_PASSWORD: "{{ vault_mongodb_admin_password }}"
+  when: mongodb_admin_check.rc != 0
+  no_log: true
+
+- name: Deploy database initialization script
+  ansible.builtin.template:
+    src: init-db.js.j2
+    dest: /usr/local/sbin/init-employee-db.js
+    owner: root
+    group: root
+    mode: '0700'
+
+- name: Initialize application database user
+  ansible.builtin.command:
+    argv:
+      - mongosh
+      - --quiet
+      - --host
+      - "127.0.0.1"
+      - --port
+      - "{{ mongodb_port | string }}"
+      - --file
+      - /usr/local/sbin/init-employee-db.js
+  environment:
+    MONGO_ADMIN_USER: "{{ mongodb_admin_user }}"
+    MONGO_ADMIN_PASSWORD: "{{ vault_mongodb_admin_password }}"
+    MONGO_APP_USER: "{{ mongodb_app_user }}"
+    MONGO_APP_PASSWORD: "{{ vault_mongodb_app_password }}"
+  register: mongodb_init_result
+  changed_when: "'APP_USER_CREATED' in mongodb_init_result.stdout"
+  no_log: true

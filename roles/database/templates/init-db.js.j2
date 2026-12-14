@@ -1,0 +1,31 @@
+const adminDB = db.getSiblingDB("admin");
+
+const authenticated = adminDB.auth(
+    process.env.MONGO_ADMIN_USER,
+    process.env.MONGO_ADMIN_PASSWORD
+);
+
+if (!authenticated) {
+    throw new Error("Administrator authentication failed");
+}
+
+const employeeDB = db.getSiblingDB("{{ mongodb_database }}");
+
+const appUser = process.env.MONGO_APP_USER;
+
+if (employeeDB.getUser(appUser) === null) {
+    employeeDB.createUser({
+        user: appUser,
+        pwd: process.env.MONGO_APP_PASSWORD,
+        roles: [
+            {
+                role: "readWrite",
+                db: "{{ mongodb_database }}"
+            }
+        ]
+    });
+
+    print("APP_USER_CREATED");
+} else {
+    print("APP_USER_EXISTS");
+}

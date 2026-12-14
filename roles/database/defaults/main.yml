@@ -1,0 +1,19 @@
+---
+mongodb_version: "8.0"
+
+mongodb_service: mongod
+
+mongodb_port: 27017
+
+mongodb_data_path: /var/lib/mongodb
+
+mongodb_log_path: /var/log/mongodb/mongod.log
+
+mongodb_keyring_path: "/usr/share/keyrings/mongodb-server-{{ mongodb_version }}.asc"
+
+mongodb_repository_url: https://repo.mongodb.org/apt/ubuntu
+
+mongodb_key_url: "https://pgp.mongodb.com/server-{{ mongodb_version }}.asc"
+
+mongodb_packages:
+  - mongodb-org

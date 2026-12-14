@@ -1,0 +1,6 @@
+---
+- name: Configure common settings on managed servers
+  hosts: three_tier
+  become: true
+  roles:
+    - common

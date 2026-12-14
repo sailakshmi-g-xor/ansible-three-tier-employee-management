@@ -1,0 +1,43 @@
+---
+- name: Prepare all managed servers
+  hosts: three_tier
+  become: true
+
+  roles:
+    - common
+
+  tags:
+    - common
+
+
+- name: Deploy MongoDB Database Server
+  hosts: databases
+  become: true
+
+  roles:
+    - database
+
+  tags:
+    - database
+
+
+- name: Deploy Flask Application Server
+  hosts: appservers
+  become: true
+
+  roles:
+    - appserver
+
+  tags:
+    - application
+
+
+- name: Deploy Nginx Web Server
+  hosts: webservers
+  become: true
+
+  roles:
+    - webserver
+
+  tags:
+    - web

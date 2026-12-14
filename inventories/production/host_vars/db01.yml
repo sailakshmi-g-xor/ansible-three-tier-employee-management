@@ -1,0 +1,4 @@
+---
+server_hostname: db01
+server_description: MongoDB Database Server
+server_tier: database

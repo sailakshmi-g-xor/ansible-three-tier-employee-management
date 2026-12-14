@@ -1,0 +1,9 @@
+#SPDX-License-Identifier: MIT-0
+---
+# handlers file for roles/appserver
+
+- name: Restart application
+  ansible.builtin.systemd:
+    name: "{{ app_service }}"
+    daemon_reload: true
+    state: restarted
